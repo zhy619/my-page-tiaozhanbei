@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乡音桥梁 · 国际文化交流平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a3c34;
+            --accent: #c8944e;
+            --accent-light: #e0c78a;
+            --bg-light: #fafaf7;
+            --text-dark: #2c2c2c;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+            color: var(--text-dark);
+            background: var(--bg-light);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(26, 60, 52, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .logo {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.3rem;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+        .nav-links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+        .nav-links .btn-chat {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+        .menu-icon {
+            display: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: fixed;
+                top: 60px;
+                right: 0;
+                width: 220px;
+                height: 100vh;
+                background: rgba(26, 60, 52, 0.98);
+                flex-direction: column;
+                padding: 20px;
+                gap: 10px;
+            }
+            .nav-links.show {
+                display: flex;
+            }
+            .menu-icon {
+                display: block;
+            }
+        }
+
+        /* 各板块通用样式 */
+        .section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-title {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+        .section-intro {
+            color: #555;
+            margin-bottom: 30px;
+            max-width: 700px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* 聊天室 */
+        .chat-container {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+        .chat-header {
+            background: var(--primary);
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .chat-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        .chat-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+        }
+        .chat-tip {
+            padding: 12px 20px;
+            background: #fffbf0;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            color: #6b5a3e;
+        }
+
+        /* 视频分享区 */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .video-card {
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .video-info {
+            padding: 15px 18px;
+        }
+        .video-info h4 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        .video-info p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 课程区 */
+        .course-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .course-item {
+            background: #fff;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: 0.3s;
+        }
+        .course-item:hover {
+            transform: translateY(-4px);
+        }
+        .course-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        .course-item h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #b5823a;
+        }
+
+        /* 报名表单 */
+        .form-container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            max-width: 600px;
+            margin: 30px auto;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: var(--primary);
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 0.9rem;
+        }
+        .footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+
+        html {
+            scroll-padding-top: 70px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 导航 -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo"><img src="https://i.postimg.cc/kXW1sqLx/hua-bao.png" alt="花宝IP形象" height="40"  /> 乡音桥梁</a>
+            <div class="menu-icon" id="menuIcon"><i class="fa-solid fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#chatroom"><img src="https://i.postimg.cc/ncNwhhgv/dui-bai-jie-la-tou-ming.png" alt="花宝IP形象" height="20"  /> 交流室</a></li>
+                <li><a href="#video"><img src="https://i.postimg.cc/rmB2XN1h/li-hua-bao-tou-ming.png" alt="花宝IP形象" height="20"  /> 视频馆</a></li>
+                <li><a href="#courses"><img src="https://i.postimg.cc/J7F58dBW/pi-pa-hua-bao-tou-ming.png" alt="花宝IP形象" height="20"  /> 研学营</a></li>
+                <li><a href="#about"><img src="https://i.postimg.cc/kXW1sqLx/hua-bao.png" alt="花宝IP形象" height="20"  /> 关于项目</a></li>
+                <li><a href="#chatroom" class="btn-chat">进入聊天</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 首页英雄区（简短） -->
+    <div style="background: linear-gradient(135deg, #1a3c34, #2d5a4f); color: #fff; padding: 100px 20px 60px; text-align: center;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 10px;">乡音桥梁 · 国际交流平台</h1>
+        <p style="font-size: 1.2rem; opacity: 0.9;">听古琴 · 习书法 · 品乡茶 · 连接世界</p>
+        <p style="margin-top: 20px;">
+            <a href="#chatroom" class="btn" style="background: #fff; color: #1a3c34; margin-right: 10px;"><i class="fa-solid fa-comments"></i> 开始交流</a>
+            <a href="#video" class="btn" style="background: transparent; border: 2px solid #fff;"><i class="fa-solid fa-play"></i> 观看视频</a>
+        </p>
+    </div>
+
+    <!-- 沟通交流 -->
+    <section class="section" id="chatroom">
+        <h2 class="section-title"><img src="https://i.postimg.cc/ncNwhhgv/dui-bai-jie-la-tou-ming.png" alt="花宝IP形象" height="80"  /> 国际交流聊天室</h2>
+        <p class="section-intro">欢迎各国朋友在此实时交流！输入昵称即可加入，支持中文、英文等多种语言。分享你的文化，认识新朋友。</p>
+        <div class="chat-container">
+            <div class="chat-header">
+                <h3><i class="fa-solid fa-globe"></i> 乡音桥梁 · 公共聊天室</h3>
+                <span style="font-size:0.9rem;">实时在线 · 无需注册</span>
+            </div>
+            <!-- tlk.io 公共聊天室，房间名尽量唯一，避免冲突 -->
+            <iframe class="chat-iframe"
+                    src="https://tlk.io/xiangyin-bridge"
+                    title="国际交流聊天室"
+                    allow="microphone">
+            </iframe>
+        </div>
+    </section>
+
+    <!-- 视频分享 -->
+    <section class="section" id="video">
+        <h2 class="section-title"><img src="https://i.postimg.cc/rmB2XN1h/li-hua-bao-tou-ming.png" alt="花宝IP形象" height="80"  /> 视频分享馆</h2>
+        <p class="section-intro">观看我们的非遗纪录片、研学花絮与项目宣传片。你可以点击播放，也可以向我们推荐视频链接（下方有提交入口）。</p>
+        <div class="video-grid">
+            <div class="video-card">
+                <div class="video-wrapper">
+                    <!-- 替换为你的真实视频链接，这里用B站或YouTube示例 -->
+                    <iframe src="https://player.bilibili.com/player.html?isOutside=true&aid=332791236&bvid=BV1qA411V7jo&cid=328849900&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"
+                            title="古琴非遗纪录片" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <h4>🎵 古琴非遗纪录片预告</h4>
+                    <p>带你走进中国古琴艺术，感受千年雅韵。</p>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="video-wrapper">
+                    <iframe src="https://player.bilibili.com/player.html?isOutside=true&aid=113452853038215&bvid=BV1H6DrYsE4n&cid=26685605573&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"
+                            title="研学营精彩回顾" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <h4>🏕️ 国际研学营花絮</h4>
+                    <p>来自不同国家的学员体验书法、茶艺的欢乐时光。</p>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="video-wrapper">
+                    <iframe src="https://player.bilibili.com/player.html?isOutside=true&aid=116470822601222&bvid=BV1nhZFBLE5k&cid=26004625458&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"
+                            title="花宝IP动画短片" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <h4>🌸 花宝IP动画短片</h4>
+                    <p>原创IP“花宝”带你趣味了解中国非遗。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户推荐视频入口 -->
+        <div style="margin-top:30px; background:#fff; border-radius:14px; padding:25px; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+            <h4 style="color: var(--primary); margin-bottom:10px;">📤 分享你的视频</h4>
+            <p style="margin-bottom:15px; color:#555;">如果你有关于跨文化交流、非遗体验的视频链接（YouTube / Bilibili 等），欢迎推荐给我们展示。</p>
+            <form id="videoSuggestForm" action="https://formspree.io/f/your-form-id" method="POST" style="display:flex; flex-wrap:wrap; gap:10px;">
+                <input type="url" name="videoLink" placeholder="粘贴视频链接..." required style="flex:1; min-width:200px; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                <input type="text" name="name" placeholder="你的昵称（选填）" style="flex:1; min-width:150px; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                <button type="submit" class="btn" style="border:none; cursor:pointer;">提交推荐</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 研学课程 -->
+    <section class="section" id="courses">
+        <h2 class="section-title"><img src="https://i.postimg.cc/kXW1sqLx/hua-bao.png" alt="花宝IP形象" height="80"  /> 非遗国际研学营</h2>
+        <p class="section-intro">三大沉浸式体验模块，面向海外孔院学员及所有文化爱好者。每期15-20人小班，在美丽乡村基地开展。</p>
+        <div class="course-list">
+            <div class="course-item">
+                <div class="course-icon">🎵</div>
+                <h4>听古琴</h4>
+                <p>跟随非遗传承人学习古琴基础指法，聆听千年古曲，感受中国传统音乐哲学。</p>
+                <span style="display:block; margin-top:10px; font-weight:bold; color:var(--accent);">2.5小时体验 · ¥198</span>
+            </div>
+            <div class="course-item">
+                <div class="course-icon">✍️</div>
+                <h4>习书法</h4>
+                <p>了解文房四宝，练习楷书/行书基础，创作一幅属于自己的汉字作品带回家。</p>
+                <span style="display:block; margin-top:10px; font-weight:bold; color:var(--accent);">2小时体验 · ¥168</span>
+            </div>
+            <div class="course-item">
+                <div class="course-icon">🍵</div>
+                <h4>品乡茶</h4>
+                <p>采茶、制茶、茶艺礼仪，结合当地桥米与盆景文化，慢品中国乡土生活美学。</p>
+                <span style="display:block; margin-top:10px; font-weight:bold; color:var(--accent);">3小时体验 · ¥238</span>
+            </div>
+        </div>
+
+        <!-- 报名表单 -->
+        <div class="form-container">
+            <h3 style="color: var(--primary); margin-bottom: 15px;">📋 在线报名 / 咨询</h3>
+            <form id="courseForm" action="https://formspree.io/f/your-form-id" method="POST">
+                <div class="form-group">
+                    <label>姓名 *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>邮箱 *</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>国籍</label>
+                    <input type="text" name="country" placeholder="例如：泰国、日本...">
+                </div>
+                <div class="form-group">
+                    <label>感兴趣的课程</label>
+                    <select name="course">
+                        <option value="古琴">听古琴</option>
+                        <option value="书法">习书法</option>
+                        <option value="茶艺">品乡茶</option>
+                        <option value="组合">套餐（全部）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>留言（可选）</label>
+                    <textarea name="message" placeholder="任何问题或特殊需求..."></textarea>
+                </div>
+                <button type="submit" class="btn" style="border:none; cursor:pointer; width:100%;">提交报名</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 项目简介（简洁版） -->
+    <section class="section" id="about">
+        <h2 class="section-title">📌 关于项目</h2>
+        <div class="card" style="max-width: 800px; margin: auto;">
+            <p><strong>乡音桥梁</strong> —— 高校研发 · 乡村体验 · 孔院分销</p>
+            <p>我们致力于解决乡村非遗“藏在深闺无人识”与海外“渴望体验却无门”的错配，通过原创IP“花宝”、国际研学营、多语种纪录片，构建“一带一路”跨境文化服务贸易模式。项目已挂牌大学生社会实践基地，与8名海外孔院校友常态化协作，即将启动首批研学试点。</p>
+            <p style="margin-top:10px;"><i class="fa-solid fa-check-circle" style="color:var(--accent);"></i> 轻资产 · 重体验 · 强IP</p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>🌸 乡音桥梁 · 国际文化交流平台</p>
+        <p>挑战杯 · 国际交流与合作赛道 | 大学生“一带一路”文化创业样板</p>
+        <p style="margin-top:8px; font-size:0.8rem;">本平台聊天、视频、课程功能均采用第三方服务，仅供交流演示。</p>
+    </footer>
+
+    <!-- 移动端菜单切换 -->
+    <script>
+        const menuIcon = document.getElementById('menuIcon');
+        const navLinks = document.getElementById('navLinks');
+        menuIcon.addEventListener('click', () => {
+            navLinks.classList.toggle('show');
+        });
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('#navbar') && navLinks.classList.contains('show')) {
+                navLinks.classList.remove('show');
+            }
+        });
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) navLinks.classList.remove('show');
+            });
+        });
+    </script>
+
+</body>
+</html>
